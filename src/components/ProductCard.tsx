@@ -1,18 +1,33 @@
 "use client";
 
-import { Product } from "@/lib/googleSheets";
+import { Product } from "@/lib/supabase";
 
 interface ProductCardProps {
   product: Product;
+  onEnquiry?: (product: Product) => void;
+  onDetails?: (product: Product) => void;
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, onEnquiry, onDetails }: ProductCardProps) {
+  const handleEnquiry = () => {
+    if (onEnquiry) {
+      onEnquiry(product);
+    }
+  };
+
+  const handleDetails = () => {
+    if (onDetails) {
+      onDetails(product);
+    }
+  };
+
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-      <div className="relative h-48 bg-gray-200">
-        {product.imageUrl ? (
+    <div className="bg-white overflow-hidden">
+      {/* Image */}
+      <div className="relative aspect-[4/3] bg-gray-200">
+        {product.image_url ? (
           <img
-            src={product.imageUrl}
+            src={product.image_url}
             alt={product.name}
             className="w-full h-full object-cover"
           />
@@ -27,43 +42,51 @@ export default function ProductCard({ product }: ProductCardProps) {
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth={2}
+                strokeWidth={1.5}
                 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
           </div>
         )}
-        {!product.inStock && (
-          <div className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded">
-            Out of Stock
-          </div>
-        )}
       </div>
-      <div className="p-4">
-        <div className="text-xs text-blue-600 font-semibold uppercase tracking-wide mb-1">
-          {product.category}
-        </div>
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 line-clamp-1">
+
+      {/* Content */}
+      <div className="py-4">
+        <h3 className="text-lg font-medium text-gray-900 mb-1">
           {product.name}
         </h3>
-        <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-          {product.description || "No description available"}
+        <p className="text-gray-500 text-sm mb-4">
+          {product.material || "Material"}
         </p>
-        <div className="flex items-center justify-between">
-          <span className="text-xl font-bold text-gray-900">
-            {product.price.startsWith("$")
-              ? product.price
-              : `$${product.price}`}
+
+        {/* Price */}
+        <div className="flex items-baseline justify-end mb-4">
+          <span className="text-gray-500 text-sm mr-2">price from</span>
+          <span className="text-3xl font-light text-gray-900">
+            {typeof product.price === 'number' ? product.price : product.price}
           </span>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-3">
           <button
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              product.inStock
-                ? "bg-blue-600 text-white hover:bg-blue-700"
-                : "bg-gray-300 text-gray-500 cursor-not-allowed"
-            }`}
-            disabled={!product.inStock}
+            onClick={handleDetails}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium"
           >
-            {product.inStock ? "Add to Cart" : "Unavailable"}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            DETAILS
+          </button>
+          <button
+            onClick={handleEnquiry}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-pink-500 text-white rounded hover:bg-pink-600 transition-colors text-sm font-medium"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            ENQUIRY
           </button>
         </div>
       </div>
